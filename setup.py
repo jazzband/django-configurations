@@ -12,7 +12,6 @@ def read(*parts):
 setup(
     name="django-configurations",
     use_scm_version={"version_scheme": "post-release", "local_scheme": "dirty-tag"},
-    setup_requires=["setuptools_scm"],
     url='https://django-configurations.readthedocs.io/',
     project_urls={
         'Source': 'https://github.com/jazzband/django-configurations',
@@ -67,6 +66,8 @@ setup(
         'Programming Language :: Python :: 3.11',
         'Programming Language :: Python :: 3.12',
         'Programming Language :: Python :: 3.13',
+        'Programming Language :: Python :: 3.14',
+        'Programming Language :: Python :: 3.15',
         'Programming Language :: Python :: Implementation :: PyPy',
         'Topic :: Utilities',
     ],
