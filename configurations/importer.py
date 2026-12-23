@@ -179,7 +179,7 @@ def wrap_loader(loader, class_name):
 
                 # Clean deprecated settings after building the class
                 #
-                # Don't use Django's default deprecated EMAIL_* if MAILERS is set - 
+                # Don't use Django's default deprecated EMAIL_* if MAILERS is set -
                 # Django raises ImproperlyConfigured if both set
                 if "MAILERS" in attributes:
                     attributes = {
