@@ -20,3 +20,16 @@ class ErrorTests(TestCase):
                 "'tests.settings.error.ErrorConfiguration':  Error in pre_setup ",
             )
         )
+
+    @patch.dict(os.environ, clear=True,
+                DJANGO_CONFIGURATION='NonExisting',
+                DJANGO_SETTINGS_MODULE='tests.settings.error')
+    def test_unknown_configuration(self):
+        with self.assertRaises(AttributeError) as cm:
+            from tests.settings import error  # noqa: F401
+
+        self.assertEqual(
+            str(cm.exception),
+            "Couldn't find configuration 'NonExisting' "
+            "in module 'tests.settings.error'"
+        )
