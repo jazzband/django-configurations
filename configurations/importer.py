@@ -101,6 +101,7 @@ class ConfigurationFinder(PathFinder):
         parser = base.CommandParser(
             usage="%(prog)s subcommand [options] [args]",
             add_help=False,
+            allow_abbrev=False,
         )
         parser.add_argument('--settings')
         parser.add_argument('--pythonpath')

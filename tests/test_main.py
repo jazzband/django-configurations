@@ -102,6 +102,13 @@ class MainTests(TestCase):
         self.assertEqual(finder.module, 'tests.settings.main')
         self.assertEqual(finder.name, 'Test')
 
+    @patch.dict(os.environ, DJANGO_SETTINGS_MODULE='tests.settings.main',
+                DJANGO_CONFIGURATION='Test')
+    @patch.object(sys, 'argv', ['manage.py', 'queue_runner', '--config=queue.py'])
+    def test_command_config_option_does_not_override_configuration(self):
+        finder = ConfigurationFinder(check_options=True)
+        self.assertEqual(finder.name, 'Test')
+
     def test_configuration_argument_in_cli(self):
         """
         Verify that's configuration option has been added to managements
