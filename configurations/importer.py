@@ -163,14 +163,12 @@ def wrap_loader(loader, class_name):
 
             try:
                 cls = getattr(mod, class_name)
-            except AttributeError as err:  # pragma: no cover
-                reraise(
-                    err,
-                    (
-                        f"Couldn't find configuration '{class_name}' in "
-                        f"module '{mod.__package__}'"
-                    ),
-                )
+            except AttributeError as err:
+                # Python's own message would blame a circular import, because
+                # the module is still being imported at this point.
+                err.args = (f"Couldn't find configuration '{class_name}' in "
+                            f"module '{mod.__name__}'",)
+                raise
             try:
                 cls.pre_setup()
                 cls.setup()
