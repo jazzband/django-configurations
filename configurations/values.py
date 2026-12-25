@@ -330,7 +330,9 @@ class DictValue(Value):
             return {}
         try:
             evaled_value = ast.literal_eval(value)
-        except ValueError:
+        except (ValueError, SyntaxError):
+            # literal_eval raises SyntaxError for malformed input, e.g. an
+            # unclosed brace or a value which is not an expression
             raise ValueError(self.message.format(value))
         if not isinstance(evaled_value, dict):
             raise ValueError(self.message.format(value))

@@ -295,6 +295,16 @@ class ValueTests(TestCase):
         with env(DJANGO_TEST='spam'):
             self.assertRaises(ValueError, value.setup, 'TEST')
 
+    def test_dict_values_malformed(self):
+        value = DictValue()
+        for raw in ("{'it': ['Joe']", 'not a dict', '[1, 2'):
+            with env(DJANGO_TEST=raw):
+                with self.assertRaises(ValueError) as cm:
+                    value.setup('TEST')
+                self.assertEqual(
+                    str(cm.exception), f'Cannot interpret dict value {raw!r}'
+                )
+
     def test_email_values(self):
         value = EmailValue('spam@eg.gs')
         with env(DJANGO_TEST='spam@sp.am'):
