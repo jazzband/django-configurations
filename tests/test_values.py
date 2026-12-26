@@ -297,7 +297,7 @@ class ValueTests(TestCase):
 
     def test_dict_values_malformed(self):
         value = DictValue()
-        for raw in ("{'it': ['Joe']", 'not a dict', '[1, 2'):
+        for raw in ("{'it': ['Joe']", 'not a dict', '[1, 2', '{[]: 1}'):
             with env(DJANGO_TEST=raw):
                 with self.assertRaises(ValueError) as cm:
                     value.setup('TEST')
