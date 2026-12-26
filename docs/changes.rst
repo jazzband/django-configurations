@@ -6,6 +6,7 @@ Changelog
 Unreleased
 ^^^^^^^^^^
 
+- Raise ``ValueError`` instead of ``SyntaxError`` for a malformed ``DictValue`` environment variable.
 - Add compatibility with Django 5.1, 5.2, 6.0 and 6.1
 - Prevent warning about ``FORMS_URLFIELD_ASSUME_HTTPS`` on Django 5.0.
 - Support ``MAILERS`` on Django 6.1, drop deprecated ``EMAIL_*`` defaults if both set.
