@@ -9,6 +9,7 @@ Unreleased
 - Add compatibility with Django 5.1, 5.2, 6.0 and 6.1
 - Prevent warning about ``FORMS_URLFIELD_ASSUME_HTTPS`` on Django 5.0.
 - Support ``MAILERS`` on Django 6.1, drop deprecated ``EMAIL_*`` defaults if both set.
+- Fix legacy ``DEFAULT_FILE_STORAGE``/``STATICFILES_STORAGE`` settings conflicting with the default ``STORAGES`` setting on Django 4.2/5.0 (#362).
 
 v2.5.1 (2023-11-30)
 ^^^^^^^^^^^^^^^^^^^

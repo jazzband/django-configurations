@@ -63,6 +63,38 @@ class MainTests(TestCase):
         self.assertEqual(TestWithDefaultSetExplicitely.DEFAULT_AUTO_FIELD,
                          "django.db.models.BigAutoField")
 
+    def test_legacy_storage_settings_do_not_conflict_with_storages(self):
+        from django.conf import global_settings
+        from configurations import Configuration
+
+        if not hasattr(global_settings, 'DEFAULT_FILE_STORAGE'):
+            self.skipTest('DEFAULT_FILE_STORAGE was removed in Django 5.1')
+
+        class LegacyFileStorageConfiguration(Configuration):
+            DEFAULT_FILE_STORAGE = 'tests.storages.CustomStorage'
+
+        class LegacyStaticfilesStorageConfiguration(Configuration):
+            STATICFILES_STORAGE = 'tests.storages.CustomStorage'
+
+        class ModernStorageConfiguration(Configuration):
+            STORAGES = {
+                'default': {'BACKEND': 'tests.storages.CustomStorage'},
+                'staticfiles': {'BACKEND': 'tests.storages.CustomStorage'},
+            }
+
+        self.assertFalse(hasattr(LegacyFileStorageConfiguration, 'STORAGES'))
+        self.assertFalse(hasattr(LegacyStaticfilesStorageConfiguration, 'STORAGES'))
+        self.assertEqual(
+            LegacyFileStorageConfiguration.DEFAULT_FILE_STORAGE,
+            'tests.storages.CustomStorage',
+        )
+        self.assertEqual(
+            LegacyStaticfilesStorageConfiguration.STATICFILES_STORAGE,
+            'tests.storages.CustomStorage',
+        )
+        self.assertFalse(hasattr(ModernStorageConfiguration, 'DEFAULT_FILE_STORAGE'))
+        self.assertFalse(hasattr(ModernStorageConfiguration, 'STATICFILES_STORAGE'))
+
     def test_repr(self):
         from tests.settings.main import Test
         self.assertEqual(repr(Test),

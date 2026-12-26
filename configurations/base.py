@@ -63,6 +63,12 @@ class ConfigurationBase(type):
         if "STORAGES" in settings_vars:
             deprecated_settings.add("DEFAULT_FILE_STORAGE")
             deprecated_settings.add("STATICFILES_STORAGE")
+        # If either legacy storage setting is present, do not inject the
+        # default STORAGES setting as well. Django 4.2 treats the two as
+        # mutually exclusive.
+        if ("DEFAULT_FILE_STORAGE" in settings_vars or
+                "STATICFILES_STORAGE" in settings_vars):
+            deprecated_settings.add("STORAGES")
         for deprecated_setting in deprecated_settings:
             if deprecated_setting in settings_vars:
                 del settings_vars[deprecated_setting]
