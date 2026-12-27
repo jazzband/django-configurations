@@ -1,3 +1,4 @@
+from argparse import ArgumentTypeError
 from importlib.machinery import PathFinder
 import logging
 import os
@@ -46,6 +47,16 @@ def install(check_options=False):
     if not installed:
         orig_create_parser = base.BaseCommand.create_parser
 
+        def check_configuration(value):
+            loaded = os.environ[CONFIGURATION_ENVIRONMENT_VARIABLE]
+            if value != loaded:
+                raise ArgumentTypeError(
+                    f"Configuration '{value}' was not loaded. "
+                    f"'{loaded}' is in use. "
+                    f"Write {CONFIGURATION_ARGUMENT} in full."
+                )
+            return value
+
         def create_parser(self, prog_name, subcommand):
             parser = orig_create_parser(self, prog_name, subcommand)
             if isinstance(parser, OptionParser):
@@ -56,8 +67,8 @@ def install(check_options=False):
                 for option in configuration_options:
                     parser.add_option(option)
             else:
-                # probably argparse, let's not import argparse though
                 parser.add_argument(CONFIGURATION_ARGUMENT,
+                                    type=check_configuration,
                                     help=CONFIGURATION_ARGUMENT_HELP)
             return parser
 

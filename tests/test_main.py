@@ -4,6 +4,7 @@ import sys
 
 from django.test import TestCase
 from django.core.exceptions import ImproperlyConfigured
+from django.core.management.base import BaseCommand, CommandError
 
 from unittest.mock import patch
 
@@ -108,6 +109,35 @@ class MainTests(TestCase):
     def test_command_config_option_does_not_override_configuration(self):
         finder = ConfigurationFinder(check_options=True)
         self.assertEqual(finder.name, 'Test')
+        parser = BaseCommand().create_parser(*sys.argv[:2])
+        parser.add_argument('--config')
+        self.assertEqual(parser.parse_args(sys.argv[2:]).config, 'queue.py')
+
+    def parse_command_options(self):
+        ConfigurationFinder(check_options=True)
+        parser = BaseCommand().create_parser(*sys.argv[:2])
+        return parser.parse_args(sys.argv[2:])
+
+    @patch.dict(os.environ, DJANGO_CONFIGURATION='Dev')
+    @patch.object(sys, 'argv', ['manage.py', 'check', '--config', 'Prod'])
+    def test_abbreviated_configuration_mismatch(self):
+        with self.assertRaisesMessage(
+            CommandError,
+            "Configuration 'Prod' was not loaded. 'Dev' is in use. "
+            "Write --configuration in full."
+        ):
+            self.parse_command_options()
+
+    @patch.dict(os.environ, DJANGO_CONFIGURATION='Dev')
+    @patch.object(sys, 'argv', ['manage.py', 'check', '--config', 'Dev'])
+    def test_abbreviated_configuration_matches(self):
+        self.assertEqual(self.parse_command_options().configuration, 'Dev')
+
+    @patch.dict(os.environ, DJANGO_CONFIGURATION='Dev')
+    @patch.object(sys, 'argv', ['manage.py', 'check',
+                                '--configuration', 'Prod'])
+    def test_full_configuration_option(self):
+        self.assertEqual(self.parse_command_options().configuration, 'Prod')
 
     def test_configuration_argument_in_cli(self):
         """
